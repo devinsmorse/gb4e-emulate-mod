@@ -1,0 +1,20 @@
+# LaTeX build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.listing
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+# PDFs other than the manual
+*.pdf
+!gb4e-emulate-mod-doc.pdf
+
+# macOS
+.DS_Store

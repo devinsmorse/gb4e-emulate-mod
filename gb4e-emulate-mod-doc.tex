@@ -1,0 +1,427 @@
+%% gb4e-emulate-mod-doc.tex -- the manual of the gb4e-emulate-mod package
+%%
+%% Copyright 2026 Devin Morse
+%%
+%% This work may be distributed and/or modified under the conditions of
+%% the LaTeX Project Public License, either version 1.3c of this license
+%% or (at your option) any later version.  See gb4e-emulate-mod.sty for
+%% the full notice.
+%%
+%% Compile with:  latexmk -pdf gb4e-emulate-mod-doc.tex   (two runs are
+%% needed: one example is re-displayed before it appears)
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.8cm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}        % code next to its output
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{gb4e-emulate-mod}
+
+\hypersetup{colorlinks, linkcolor=blue!50!black, urlcolor=blue!50!black,
+  pdftitle={The gb4e-emulate-mod package}, pdfauthor={Devin Morse}}
+
+\newcommand{\pkg}[1]{\textsf{#1}}
+\newcommand{\cs}[1]{\texttt{\textbackslash#1}}
+\newcommand{\env}[1]{\texttt{#1}}
+\newcommand{\meta}[1]{$\langle$\textit{#1}$\rangle$}
+\newcommand{\marg}[1]{\texttt{\{}\meta{#1}\texttt{\}}}
+\newcommand{\oarg}[1]{\texttt{[}\meta{#1}\texttt{]}}
+
+%% `demo': the code, and below it what the code prints.
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces}
+\newtcblisting{demo}{
+  enhanced, breakable, listing above text,
+  colback=black!3, colframe=black!35, boxrule=0.4pt, arc=1pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt,
+  bicolor, colbacklower=white,
+}
+%% `code': code only.
+\newtcblisting{code}{
+  enhanced, breakable, listing only,
+  colback=black!3, colframe=black!35, boxrule=0.4pt, arc=1pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt,
+}
+
+\title{The \pkg{gb4e-emulate-mod} package\\[.4ex]
+  \large Numbered linguistic examples in the style of \pkg{gb4e},
+  built on \pkg{enumitem}}
+\author{Devin Morse\\[.4ex]
+  \normalsize\url{https://github.com/devinsmorse/gb4e-emulate-mod}}
+\date{Version 1.0 \quad 2026/12/23}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+\pkg{gb4e-emulate-mod} provides the example lists of \pkg{gb4e}
+(\env{exe}, \env{xlist}, \cs{ex}) as \pkg{enumitem} lists, and adds
+commands for things that come up when examples are discussed at length:
+showing an earlier example again, with or without its text; quoting an
+example in running text; lines of dialogue; named examples; comment lines
+inside a list; and numbering phrases inside a quotation.  It is a
+modified version of Alan Munn's \pkg{gb4e-emulate}.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+\pkg{gb4e} is the long-standing package for numbered linguistic examples.
+Alan Munn's \pkg{gb4e-emulate} rebuilt its lists on top of \pkg{enumitem},
+so that their spacing and numbering can be changed with \cs{setlist}.
+This package starts from \pkg{gb4e-emulate} version 1.0 and changes it in
+two ways.  First, items with a custom label (\cs{exi}, \cs{exr},
+\cs{exp}, \cs{sn}) no longer disturb the numbering, and a \cs{ref} to
+such an item prints its label.  Second, it adds the commands described in
+\cref{sec:custom,sec:repeat,sec:dialogue,sec:named,sec:comment}.
+
+This package is not \pkg{gb4e-emulate}, and it is not supported by the
+authors of \pkg{gb4e-emulate} or \pkg{gb4e}; see \cref{sec:license}.
+Load only one of the three packages in a document.
+
+\section{Loading the package}
+
+\begin{code}
+\usepackage{gb4e-emulate-mod}
+\end{code}
+
+Copy \texttt{gb4e-emulate-mod.sty} next to your document, or into a
+\texttt{tex/latex/} folder of your personal \texttt{texmf} tree.  On
+Overleaf, upload it to the project.
+
+\paragraph{Requirements.}
+A \LaTeX\ format from June 2023 or later.  The package loads
+\pkg{enumitem}, \pkg{cgloss4e} (for glosses; it is part of the \pkg{gb4e}
+bundle) and \pkg{csquotes} (for the quotation marks of \cs{exrc}).  All
+three are in \TeX\ Live and MiK\TeX.
+
+\paragraph{Order.}
+If you load \pkg{enumitem} or \pkg{csquotes} with options, do so
+\emph{before} this package; \LaTeX\ reports an option clash otherwise.
+
+\paragraph{Optional packages.}
+Three packages are used if your document loads them, before or after this
+one:
+\begin{itemize}
+\item \pkg{hyperref}: example numbers in \cs{ref} become links;
+\item \pkg{cleveref}: \cs{cref} to an example prints the number in
+  parentheses (\cref{sec:basics});
+\item \pkg{nameref} (which \pkg{hyperref} loads): \cs{nameref} to a named
+  example prints its name (\cref{sec:named}).
+\end{itemize}
+
+\section{The basics}\label{sec:basics}
+
+Examples go in an \env{exe} environment, one \cs{ex} each.  Sub-examples
+go in an \env{xlist} environment inside it, up to three levels deep.
+Numbering runs through the whole document.
+
+\begin{demo}
+\begin{exe}
+  \ex\label{ex:cat} The cat sat on the mat.
+  \ex\label{ex:pair} Two word orders:
+    \begin{xlist}
+      \ex\label{ex:pair-a} She gave him the book.
+      \ex\label{ex:pair-b} She gave the book to him.
+    \end{xlist}
+  \ex[*]{Cat the mat on sat the.}
+\end{exe}
+\end{demo}
+
+The optional argument of \cs{ex} is a judgment mark, set in a column of
+its own.  When you use it, put the example itself in braces, as in the
+last item above.  \cs{judgewidth}\marg{mark} sets the width of that
+column; the default is \cs{judgewidth}\texttt{\{?\}}.
+
+\paragraph{References.}
+\cs{ref} prints the bare number, so you supply the parentheses.  With
+\pkg{cleveref}, \cs{cref} supplies them:
+
+\begin{demo}
+See (\ref{ex:cat}) and (\ref{ex:pair-b}).\par
+See \cref{ex:cat}, \cref{ex:pair-b} and \cref{ex:cat,ex:pair}.
+\end{demo}
+
+\paragraph{Glosses.}
+\cs{gll}, \cs{glt} and \cs{trans} come from \pkg{cgloss4e} and work as in
+\pkg{gb4e}:
+
+\begin{demo}
+\begin{exe}
+  \ex \gll Le chat dort.\\
+           the cat sleeps\\
+      \trans `The cat is sleeping.'
+\end{exe}
+\end{demo}
+
+\paragraph{Other sub-lists.}
+As in \pkg{gb4e}, \env{xlista}, \env{xlisti}, \env{xlistn}, \env{xlistA}
+and \env{xlistI} are sub-lists with a fixed numbering style (a., i., 1.,
+A., I.).  The bar-level commands \cs{obar}, \cs{ibar}, \cs{iibar},
+\cs{mbar} and \cs{primebars} are also provided.
+
+\section{Items with a custom label}\label{sec:custom}
+
+\begin{tabular}{@{}ll@{}}
+\cs{exi}\marg{label} & an item with \meta{label} in place of a number\\
+\cs{sn}              & an item with no label\\
+\cs{exr}\marg{key}   & an item labelled with the number of example \meta{key}\\
+\cs{exp}\marg{key}   & the same with a prime, for a variant of that example
+\end{tabular}
+
+\medskip\noindent
+None of these uses up a number: the next \cs{ex} carries on where the
+last one stopped.  If you \cs{label} such an item, \cs{ref} prints its
+custom label, without the parentheses.
+
+\begin{demo}
+\begin{exe}
+  \exr{ex:cat} The cat sat on the mat.
+  \exp{ex:cat}\label{ex:cat-variant} The cat sat on the rug.
+  \exi{(A)}\label{ex:A} An item labelled by hand.
+  \sn An item with no label.
+  \ex The numbering carries on.
+\end{exe}
+The variant is (\ref{ex:cat-variant}); the other is (\ref{ex:A}).
+\end{demo}
+
+\section{Showing an example again}\label{sec:repeat}
+
+\begin{tabular}{@{}ll@{}}
+\cs{exr*}\marg{key}  & an item with the number \emph{and the content} of example \meta{key}\\
+\cs{exrc}\marg{key}  & the content alone, in running text, in quotation marks\\
+\cs{exrc*}\marg{key} & the same without quotation marks
+\end{tabular}
+
+\medskip\noindent
+The package remembers the content of every \cs{ex} item that has a
+\cs{label}, so you don't have to retype it:
+
+\begin{demo}
+\begin{exe}
+  \exr*{ex:cat}
+  \exr*{ex:pair}
+  \exr*{ex:pair-b}
+\end{exe}
+Compare \exrc{ex:cat} with \exrc*{ex:pair-a}
+\end{demo}
+
+The content of an item runs from its \cs{ex} to the next item at the same
+level, or to the end of its list; sub-lists are part of it.  The
+quotation marks of \cs{exrc} are those of \pkg{csquotes}' \cs{enquote}.
+
+An example can be shown before it appears.  The content is then read from
+the \texttt{.aux} file, so it takes a second \LaTeX\ run; after the
+first, you get \textbf{??} and a warning.  Here is \cref{ex:late}, which
+comes later in this manual: \exrc{ex:late}.
+
+\paragraph{What is left out.}
+In re-displayed content, \cs{label} and \cs{footnote} do nothing, so that
+no label is defined twice and no footnote is printed twice.  To switch
+off more commands, add code to the hook
+\texttt{gb4e-emulate-mod/repeat}.  It runs inside a group, just before
+the content is typeset.  For example, to drop index entries:
+
+\begin{code}
+\AddToHook{gb4e-emulate-mod/repeat}{\renewcommand{\index}[1]{}}
+\end{code}
+
+\section{Dialogue}\label{sec:dialogue}
+
+\begin{tabular}{@{}ll@{}}
+\cs{talk}\oarg{name}\marg{line}   & an unnumbered line of dialogue\\
+\cs{extalk}\oarg{name}\marg{line} & a numbered line, which you can
+  \cs{label} and refer to
+\end{tabular}
+
+\medskip\noindent
+The line must be in braces.  The name is optional.
+
+\begin{demo}
+\begin{exe}
+  \ex\label{ex:salt} At the dinner table:
+    \begin{xlist}
+      \talk[Ann]{Can you pass the salt?}
+      \talk[Ben]{Here you go.}
+      \extalk[Ann]{Thanks.}\label{ex:thanks}
+      \talk{(Ben nods.)}
+    \end{xlist}
+\end{exe}
+Ann's reply is (\ref{ex:thanks}).
+\end{demo}
+
+\section{Named examples}\label{sec:named}
+
+The \env{namedex} environment gives an example a name and, optionally, a
+source.  It goes inside an \cs{ex} item:
+
+\begin{demo}
+\begin{exe}
+  \ex\begin{namedex}{Colorless Green Ideas}[Chomsky 1957]
+        \label{ex:colorless}
+        Colorless green ideas sleep furiously.
+      \end{namedex}
+  \ex\begin{namedex}{Garden Path}\label{ex:garden}
+        The horse raced past the barn fell.
+      \end{namedex}
+\end{exe}
+\nameref{ex:colorless} is (\ref{ex:colorless}).
+\end{demo}
+
+The optional argument is printed in parentheses; in a real document it
+would usually be a citation command.  \cs{nameref} prints the name in
+italics.
+
+\section{Comment lines and in-line numbers}\label{sec:comment}
+
+\cs{breakex}\marg{text} puts a line of commentary between the items of a
+list, starting at the left margin.  It does not affect the numbering, and
+sub-lists after it still belong to the item before it.
+
+\begin{demo}
+\begin{exe}
+  \ex\label{ex:late} One way to put it.
+  \breakex{And here is another way:}
+  \ex Another way to put it.
+\end{exe}
+\end{demo}
+
+\cs{exnln}\oarg{key}\marg{text} numbers a phrase without starting a new
+line, for instance inside a quoted passage.  The optional argument is a
+label for it.  The letters start again at ``a.'' in every \env{exe}
+environment.
+
+\begin{demo}
+\begin{exe}
+  \ex\label{ex:passage} She said, \exnln[ex:first]{I never left.}
+    A minute later she added, \exnln[ex:second]{Not for long, anyway.}
+\end{exe}
+The second remark is (\ref{ex:second}).
+\end{demo}
+
+\section{Changing the layout}\label{sec:layout}
+
+The lists are \pkg{enumitem} lists, so \cs{setlist} and the optional
+argument of the environments change them.  The lists are called
+\env{exe}, \env{xlist} (levels 1 to 3) and \texttt{xlist*} (the in-line
+list of \cs{exnln}).
+
+\begin{code}
+\setlist[exe]{topsep=4pt, itemsep=2pt}   % tighter lists everywhere
+\begin{exe}[nosep] ... \end{exe}         % one tight list
+\end{code}
+
+If you change \texttt{label} or \texttt{ref}, wrap the number in
+\cs{exilabel} or \cs{exiref}.  These print the number for ordinary items
+and the custom label for the items of \cref{sec:custom}.  Like
+\cs{arabic}, they take a star in place of the counter name.  The three
+pairs of braces are needed:
+
+\begin{code}
+\setlist[exe]{
+  label = \exilabel*{{{[\arabic*]}}},     % [1] instead of (1)
+  ref   = \exiref*{{{\arabic*}}},
+}
+\end{code}
+
+The counters are \texttt{exei} for \env{exe}, and \texttt{xlisti},
+\texttt{xlistii} and \texttt{xlistiii} for the levels of \env{xlist}.
+With \pkg{cleveref}, the package sets the reference format of these four
+types; \cs{crefformat} and its relatives override it.
+
+\section{Limitations}\label{sec:limits}
+
+\begin{itemize}
+\item An \env{exe} environment reads its whole body before typesetting
+  it.  Verbatim material (\cs{verb}, \env{verbatim}, listings) therefore
+  cannot be used inside one.
+\item Only \cs{ex} items are remembered for \cs{exr*} and \cs{exrc}, and
+  only if their \cs{label} is not hidden inside braces: put
+  \cs{label} directly after \cs{ex}, not inside \cs{textit} or the like.
+  A \cs{label} inside a \env{namedex} environment is found.
+\item \env{exe} lists cannot be nested.  In particular, an \env{exe} in a
+  footnote that is itself inside an \env{exe} gives the error ``Too
+  deeply nested''.  An \env{exe} in a footnote in ordinary text works;
+  its examples are numbered along with those of the main text.
+\item As in \pkg{gb4e}, \cs{exp} is the ``variant'' item, so the
+  mathematical operator \cs{exp} is not available.  With \pkg{amsmath},
+  write \cs{operatorname}\texttt{\{exp\}} instead.
+\end{itemize}
+
+\section{Differences from \pkg{gb4e-emulate} and \pkg{gb4e}}
+\label{sec:differences}
+
+Compared with \pkg{gb4e-emulate} 1.0:
+\begin{itemize}
+\item example numbers are left-aligned, with room for two digits and
+  0.5\,em after the number, and the margins are computed by
+  \pkg{enumitem} (\texttt{leftmargin=*});
+\item the numbering continues across lists through an \pkg{enumitem}
+  series, and every list level has an explicit reference format, so that
+  \cs{ref} to a sub-example prints ``2b'', ``2b.i'' and so on;
+\item \cs{exi}, \cs{exr}, \cs{exp} and \cs{sn} do not use up a number,
+  and \cs{ref} to them prints their label;
+\item the judgment column is as wide as ``?'' (it was ``??''), with no
+  extra space after it;
+\item \pkg{gb4e}'s \emph{automath} feature (\texttt{\_} and \texttt{\^{}}
+  outside math mode, \cs{automath}, \cs{noautomath}) is not provided;
+\item \cs{exr} has a starred form, and \cs{exrc}, \cs{talk},
+  \cs{extalk}, \env{namedex}, \cs{breakex}, \cs{exnln}, \cs{exilabel}
+  and \cs{exiref} are new.
+\end{itemize}
+
+Compared with \pkg{gb4e} itself, the differences of \pkg{gb4e-emulate}
+also apply: the lists are \pkg{enumitem} lists, and footnote examples are
+not numbered separately.
+
+\section{Summary of commands}
+
+\noindent
+\begin{tabular}{@{}p{0.43\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\env{exe}, \env{xlist} & the example list and its sub-lists\\
+\cs{ex}, \cs{ex}\oarg{mark}\marg{text} & a numbered item; with a judgment mark\\
+\cs{exi}\marg{label}, \cs{sn} & an item with a custom label; with none\\
+\cs{exr}\marg{key}, \cs{exp}\marg{key} & an item numbered like example
+  \meta{key}; with a prime\\
+\cs{exr*}\marg{key} & the same, followed by that example's content\\
+\cs{exrc}\marg{key}, \cs{exrc*}\marg{key} & the content in running text,
+  with or without quotation marks\\
+\cs{talk}\oarg{name}\marg{line} & an unnumbered line of dialogue\\
+\cs{extalk}\oarg{name}\marg{line} & a numbered line of dialogue\\
+\env{namedex}\marg{name}\oarg{source} & a named example\\
+\cs{breakex}\marg{text} & a comment line inside a list\\
+\cs{exnln}\oarg{key}\marg{text} & a numbered phrase in running text\\
+\cs{judgewidth}\marg{mark} & width of the judgment column\\
+\cs{exilabel}, \cs{exiref} & for custom \texttt{label} and \texttt{ref}
+  formats\\
+\texttt{gb4e-emulate-mod/repeat} & hook: runs before re-displayed content\\
+\cs{gll}, \cs{glt}, \cs{trans} & glosses (from \pkg{cgloss4e})\\
+\bottomrule
+\end{tabular}
+
+\section{License and credits}\label{sec:license}
+
+Copyright 2026 Devin Morse.  This work may be distributed and/or modified
+under the conditions of the \LaTeX\ Project Public License, either
+version 1.3c of this license or (at your option) any later version.  The
+text of the license is in the file \texttt{LICENSE} and at
+\url{https://www.latex-project.org/lppl.txt}.  The work has the LPPL
+maintenance status ``maintained''; the Current Maintainer is Devin Morse.
+
+This package is a modified version of \pkg{gb4e-emulate} version 1.0
+(2010/07/31), copyright 2010 by Alan Munn, which is distributed under the
+LPPL, version 1.3 or later, and is based on code in \pkg{gb4e} by Craig
+Thiersch, Hans-Peter Kolb and Alexis Dimitriadis.  The changes are listed
+in \cref{sec:differences} and at the top of
+\texttt{gb4e-emulate-mod.sty}.  The unmodified \pkg{gb4e-emulate} is at
+\url{https://github.com/amunn/gb4e-emulate}.  Its authors do not maintain
+or support this package; please report problems at
+\url{https://github.com/devinsmorse/gb4e-emulate-mod/issues}.
+
+\end{document}
