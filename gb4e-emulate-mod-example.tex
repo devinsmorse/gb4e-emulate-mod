@@ -1,0 +1,73 @@
+%% gb4e-emulate-mod-example.tex -- a sample document for gb4e-emulate-mod
+%%
+%% Copyright 2026 Devin Morse.  This file is part of the gb4e-emulate-mod
+%% package and may be distributed and/or modified under the conditions
+%% of the LaTeX Project Public License, version 1.3c or later.
+%%
+%% Compile twice: the last paragraph quotes an example by its label.
+\documentclass{article}
+\usepackage{hyperref}                  % optional
+\usepackage[capitalise]{cleveref}      % optional
+\usepackage{gb4e-emulate-mod}
+
+\begin{document}
+
+\section*{Lists, judgments and glosses}
+
+\begin{exe}
+  \ex\label{ex:cat} The cat sat on the mat.
+  \ex\label{ex:pair} Two word orders:
+    \begin{xlist}
+      \ex\label{ex:pair-a} She gave him the book.
+      \ex\label{ex:pair-b} She gave the book to him.
+    \end{xlist}
+  \ex[*]{Cat the mat on sat the.}
+  \ex \gll Le chat dort.\\
+           the cat sleeps\\
+      \trans `The cat is sleeping.'
+\end{exe}
+
+References: (\ref{ex:cat}), (\ref{ex:pair-b}); with cleveref:
+\cref{ex:cat,ex:pair}.
+
+\section*{Custom labels}
+
+\begin{exe}
+  \exr{ex:cat} The cat sat on the mat.
+  \exp{ex:cat}\label{ex:cat-variant} The cat sat on the rug.
+  \exi{(A)} An item labelled by hand.
+  \sn An item with no label.
+  \ex The numbering carries on.
+\end{exe}
+
+\section*{Dialogue, named examples, comment lines}
+
+\begin{exe}
+  \ex\label{ex:salt} At the dinner table:
+    \begin{xlist}
+      \talk[Ann]{Can you pass the salt?}
+      \talk[Ben]{Here you go.}
+      \extalk[Ann]{Thanks.}\label{ex:thanks}
+    \end{xlist}
+  \breakex{A named example, with its source:}
+  \ex\begin{namedex}{Colorless Green Ideas}[Chomsky 1957]
+        \label{ex:colorless}
+        Colorless green ideas sleep furiously.
+      \end{namedex}
+  \ex She said, \exnln[ex:first]{I never left.}
+    A minute later she added, \exnln[ex:second]{Not for long, anyway.}
+\end{exe}
+
+Ann's reply is (\ref{ex:thanks}); the second remark is
+(\ref{ex:second}); the named example is \nameref{ex:colorless}.
+
+\section*{Showing examples again}
+
+\begin{exe}
+  \exr*{ex:cat}
+  \exr*{ex:pair}
+\end{exe}
+
+In running text: \exrc{ex:cat} and \exrc*{ex:pair-b}
+
+\end{document}

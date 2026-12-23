@@ -1,0 +1,692 @@
+%% =====================================================================
+%%  gb4e-emulate-mod.sty
+%%  Numbered linguistic examples in the style of gb4e, built on enumitem
+%% =====================================================================
+%%
+%%  Copyright 2026 Devin Morse
+%%
+%%  This work may be distributed and/or modified under the conditions of
+%%  the LaTeX Project Public License, either version 1.3c of this license
+%%  or (at your option) any later version.  The latest version of this
+%%  license is in
+%%      https://www.latex-project.org/lppl.txt
+%%  and version 1.3c or later is part of all distributions of LaTeX
+%%  version 2008-05-04 or later.
+%%
+%%  This work has the LPPL maintenance status `maintained'.
+%%  The Current Maintainer of this work is Devin Morse.
+%%
+%%  This work consists of the files gb4e-emulate-mod.sty,
+%%  gb4e-emulate-mod-doc.tex and gb4e-emulate-mod-example.tex, and the
+%%  derived file gb4e-emulate-mod-doc.pdf.
+%%
+%% ---------------------------------------------------------------------
+%%  THIS IS A MODIFIED VERSION OF ANOTHER PACKAGE
+%% ---------------------------------------------------------------------
+%%  Part 1 of this file is derived from
+%%
+%%      gb4e-emulate.sty, version 1.0 (2010/07/31)
+%%      Copyright 2010 by Alan Munn <amunn@msu.edu>
+%%      based on code in gb4e.sty by
+%%      Craig Thiersch, Hans-Peter Kolb and Alexis Dimitriadis
+%%
+%%  which is distributed under the LaTeX Project Public License, version
+%%  1.3 or later.  This file is NOT gb4e-emulate, it is not maintained or
+%%  supported by the authors named above, and problems with it should
+%%  not be reported to them.  The unmodified gb4e-emulate is available
+%%  from https://github.com/amunn/gb4e-emulate
+%%
+%%  Changes made to the gb4e-emulate 1.0 code (Part 1):
+%%    - the list settings are regrouped and changed: example numbers are
+%%      left-aligned with room for two digits and a fixed 0.5em after the
+%%      number; the left margins are computed by enumitem; numbering
+%%      continues across lists through an enumitem series; every list
+%%      level has an explicit reference format; the widest sub-example
+%%      label is taken to be `a.' (was `m.');
+%%    - labels and references go through \exilabel and \exiref, so that
+%%      an item with a custom label (\exi) keeps its label in \ref and
+%%      does not disturb the numbering;
+%%    - \exi, \ex and \exr are rewritten (see Parts 2 and 4);
+%%    - the judgment column is as wide as `?' (was `??') and is no
+%%      longer followed by 0.5ex;
+%%    - gb4e's `automath' feature (_ and ^ outside math mode) is removed.
+%%  Parts 2 to 4 are new.
+%%
+%% ---------------------------------------------------------------------
+%%  SUMMARY  (the manual is gb4e-emulate-mod-doc.pdf)
+%% ---------------------------------------------------------------------
+%%    exe, xlist                the example lists, as in gb4e:
+%%        \begin{exe}
+%%          \ex\label{ex:a} An example.
+%%          \ex A group:
+%%            \begin{xlist}
+%%              \ex\label{ex:b} first   \ex second
+%%            \end{xlist}
+%%          \ex[*]{An ungrammatical example.}
+%%        \end{exe}
+%%    \exi{<label>}             an item with a custom label
+%%    \sn                       an item with no label
+%%    \exr{<label>}             re-display an earlier example:  (3)
+%%    \exr*{<label>}            ...together with its content
+%%    \exp{<label>}             ...as a variant:                (3')
+%%    \exrc{<label>}            just that content, in running text and
+%%                              in quotation marks
+%%    \exrc*{<label>}           the same without quotation marks
+%%    \breakex{<text>}          a comment line inside an example list
+%%    \exnln[<label>]{<text>}   number a phrase in-line:  [a.] text
+%%    \talk[<Name>]{<line>}     an unnumbered line of dialogue:  NAME: line
+%%    \extalk[<Name>]{<line>}   a numbered line of dialogue
+%%    namedex                   a named example:
+%%        \ex\begin{namedex}{<name>}[<source>] ... \end{namedex}
+%% =====================================================================
+\NeedsTeXFormat{LaTeX2e}[2023-06-01]   % \NewEnvironmentCopy
+\ProvidesPackage{gb4e-emulate-mod}
+  [2026/12/23 v1.0 gb4e-style example lists with enumitem (modified gb4e-emulate)]
+
+%% Required packages.  Optional ones, used only if the document loads
+%% them: hyperref (no nested links in references), cleveref (\cref to
+%% examples) and nameref or hyperref (\nameref to named examples).
+\RequirePackage{enumitem}   % the list machinery
+\RequirePackage{cgloss4e}   % \gll, \glt, \trans (in the gb4e bundle)
+\RequirePackage{csquotes}   % \enquote, used by \exrc
+
+
+%% =====================================================================
+%%  Part 1.  The gb4e lists and items
+%%           (derived from gb4e-emulate 1.0 by Alan Munn; see above)
+%% =====================================================================
+
+%% ---------------------------------------------------------------------
+%%  1.1  Labels that know about custom-labelled items
+%% ---------------------------------------------------------------------
+%%  While an item with a custom label (\exi) is current, its list counter
+%%  holds a negative dummy value (Part 2).  \exilabel and \exiref are
+%%  counter formats for enumitem's label= and ref= keys: they print their
+%%  second argument when the counter is positive and the custom label
+%%  otherwise.  Like \arabic, they take a counter name or a star:
+%%      label = \exilabel*{{{(\arabic*)}}}
+%%  (the three pairs of braces keep enumitem from splitting the argument).
+%%  In references the parentheses around a custom label are dropped, so
+%%  that \ref to "(3')" prints "3'".
+\newcommand*\exilabel[2]{\expandafter\gbemod@exilabel\csname c@#1\endcsname#2}
+\def\gbemod@exilabel#1#2{%
+  \ifnum#1>\z@
+    #2%
+  \else
+    \gbemod@name#1%
+  \fi
+}
+\newcommand*\exiref[2]{\expandafter\gbemod@exiref\csname c@#1\endcsname#2}
+\def\gbemod@exiref#1#2{%
+  \ifnum#1>\z@
+    #2%
+  \else
+    \gbemod@nolink{\gbemod@stripparens{\gbemod@name#1}}%
+  \fi
+}
+\AddEnumerateCounter{\exilabel}{\gbemod@exilabel}{888}
+\AddEnumerateCounter{\exiref}{\gbemod@exiref}{888}
+
+% The custom label of the current \exi item of the list whose counter
+% register is #1 (\c@exei, \c@xlisti, ...).  It is kept per counter, so
+% that a custom label in a sub-list leaves the label of its parent alone.
+\def\gbemod@name#1{\csname gbemod@name@\expandafter\@gobble\string#1\endcsname}
+
+% A custom label can itself contain a \ref (\exr, \exp); with hyperref
+% that would put a link inside the link made by the outer \ref.
+\DeclareRobustCommand\gbemod@nolink[1]{%
+  \ifcsname NoHyper\endcsname
+    \begin{NoHyper}#1\end{NoHyper}%
+  \else
+    #1%
+  \fi
+}
+
+% \gbemod@stripparens{(x)} -> x
+\ExplSyntaxOn
+\tl_new:N \l__gbemod_stripped_tl
+\cs_new_protected:Npn \gbemod@stripparens #1
+  {
+    \tl_set:Nn \l__gbemod_stripped_tl {#1}
+    \regex_replace_all:nnN { \((.*)\) } { \1 } \l__gbemod_stripped_tl
+    \tl_use:N \l__gbemod_stripped_tl
+  }
+\ExplSyntaxOff
+
+%% ---------------------------------------------------------------------
+%%  1.2  The lists
+%% ---------------------------------------------------------------------
+\newlist{exe}{enumerate}{1}
+\newlist{xlist}{enumerate}{3}
+\newlist{xlist*}{enumerate*}{1}      % in-line items, for \exnln
+
+\setlist[exe]{
+  resume=exe@series,                 % number through the whole document
+  topsep=7\p@ plus 2\p@ minus 3\p@,
+  itemsep=3\p@ plus 2\p@,
+  leftmargin=*,
+  label=\exilabel*{{{(\arabic*)}}},
+  ref=\exiref*{{{\arabic*}}},
+  widest=88,                         % room for two-digit numbers
+  labelsep=0.5em,
+  align=left,
+  before={\restartlist{xlist*}},     % in-line items restart at "a."
+}
+\setlist[xlist]{
+  topsep=1.5\p@ plus \p@,
+  itemsep=1.5\p@ plus \p@,
+  labelsep=*,
+  parsep=\p@ plus .5\p@ minus .5\p@,
+  itemindent=0em,
+  align=left,
+  leftmargin=*,
+}
+% (leftmargin=* is repeated after each widest=, because enumitem computes
+%  the margin from the widest label known at that point)
+\setlist[xlist,1]{
+  label=\exilabel*{{{\alph*.}}},
+  ref={\exiref{exei}{{{\arabic{exei}}}}\exiref*{{{\alph*}}}},
+  widest=a.,
+  leftmargin=*,
+}
+\setlist[xlist,2]{
+  label=\exilabel*{{{\roman*.}}},
+  ref={\thexlisti.\exiref*{{{\roman*}}}},
+  widest=iv.,
+  leftmargin=*,
+}
+\setlist[xlist,3]{
+  label=\exilabel*{{{\arabic*.}}},
+  ref={\thexlistii.\exiref*{{{\arabic*}}}},
+  widest=9.,
+  leftmargin=*,
+}
+\setlist[xlist*,1]{
+  resume,
+  afterlabel={},
+  label=\textsuperscript{\exilabel*{{{[\alph*.]}}}},
+  ref={\exiref{exei}{{{\arabic{exei}}}}\exiref*{{{\alph*}}}},
+}
+
+% gb4e's sub-lists with a fixed numbering style
+\newenvironment{xlisti}{%
+  \begin{xlist}[label=\exilabel*{{{\roman*.}}},
+                ref={\exiref{exei}{{{\arabic{exei}}}}\exiref*{{{\roman*}}}},
+                widest=iv.]}{\end{xlist}}
+\newenvironment{xlista}{%
+  \begin{xlist}[label=\exilabel*{{{\alph*.}}},
+                ref={\exiref{exei}{{{\arabic{exei}}}}\exiref*{{{\alph*}}}},
+                widest=a.]}{\end{xlist}}
+\newenvironment{xlistn}{%
+  \begin{xlist}[label=\exilabel*{{{\arabic*.}}},
+                ref={\exiref{exei}{{{\arabic{exei}}}}\exiref*{{{\arabic*}}}},
+                widest=9.]}{\end{xlist}}
+\newenvironment{xlistI}{%
+  \begin{xlist}[label=\exilabel*{{{\Roman*.}}},
+                ref={\exiref{exei}{{{\arabic{exei}}}}\exiref*{{{\Roman*}}}},
+                widest=IV.]}{\end{xlist}}
+\newenvironment{xlistA}{%
+  \begin{xlist}[label=\exilabel*{{{\Alph*.}}},
+                ref={\exiref{exei}{{{\arabic{exei}}}}\exiref*{{{\Alph*}}}},
+                widest=M.]}{\end{xlist}}
+
+%% ---------------------------------------------------------------------
+%%  1.3  The items
+%% ---------------------------------------------------------------------
+%%  \ex[<judgment>]{<text>} sets the judgment in a column of its own, in
+%%  a one-item list (\@exj), as gb4e does.  \ex, \exi and \exr themselves
+%%  are in Parts 2 and 4.
+\def\@ex[#1]#2{\item\@exj[#1]{#2}}
+\def\@exj[#1]#2{\@exjbg{#1} #2 \end{list}}
+\def\@exjbg#1{\begin{list}{#1}{\@subex{\@jwidth}{0ex}}\item}
+\def\@subex#1#2{%
+  \settowidth{\labelwidth}{#1}%
+  \itemindent\z@
+  \labelsep#2%
+  \parsep\p@ plus .5\p@ minus .5\p@
+  \leftmargin\labelwidth
+  \advance\leftmargin#2\relax
+}
+\def\judgewidth#1{\def\@jwidth{#1}}
+\judgewidth{?}
+
+\def\exp#1{\exi{{(\ref{#1}$'$)}}}    % (3')
+\def\sn{\exi{}}                      % no label
+
+%% ---------------------------------------------------------------------
+%%  1.4  Bar-level notation, as in gb4e
+%% ---------------------------------------------------------------------
+\let\prmbrs=0
+\def\primebars{\let\prmbrs=1}
+\def\obar#1{\ifmmode#1^{0}\else#1$^{0}$\fi}
+\def\mbar#1{\ifmmode#1^{\mathrm{max}}\else#1$^{\mathrm{max}}$\fi}
+\def\ibar#1{\ifx\prmbrs0%
+                 \ifmmode\overline{\mathrm{#1}}\else$\overline{\mbox{#1}}$\fi
+            \else\ifmmode#1^{'}\else#1$^{'}$\fi\fi}
+\def\iibar#1{\ifx\prmbrs0%
+                  \ifmmode\overline{\overline{\mathrm{#1}}}%
+                  \else$\overline{\overline{\mbox{#1}}}$\fi
+             \else #1P\fi}
+
+
+%% =====================================================================
+%%  Part 2.  Custom-labelled items that don't disturb the numbering
+%% =====================================================================
+%%  \exi saves the real value of the current list counter and sets the
+%%  counter to a negative dummy value, which makes \exilabel and \exiref
+%%  print the custom label.  The next \ex restores the real value.
+%%
+%%  The dummy values are all different, so that hyperref gets a distinct
+%%  anchor for every item.  The real value is saved globally and per
+%%  counter: globally because an exe list can end on a custom-labelled
+%%  item and the next exe list continues its numbering, per counter
+%%  because a nested list must not overwrite the value of its parent.
+\newcounter{gbemod@exi}
+\setcounter{gbemod@exi}{1}           % so that the first dummy value is -1
+                                     %   (\item adds one to the counter)
+
+\def\gbemod@save{%
+  \ifnum\value{\@listctr}>\m@ne      % not already saved
+    \expandafter\xdef\csname gbemod@saved@\@listctr\endcsname
+      {\the\value{\@listctr}}%
+  \fi
+}
+\def\gbemod@restore{%
+  \ifnum\value{\@listctr}<\z@
+    \setcounter{\@listctr}{\csname gbemod@saved@\@listctr\endcsname}%
+  \fi
+}
+
+\def\exi#1{%
+  \gbemod@save
+  \stepcounter{gbemod@exi}%
+  \setcounter{\@listctr}{-\value{gbemod@exi}}%
+  \expandafter\def\csname gbemod@name@c@\@listctr\endcsname{#1}%
+  \item\@ifnextchar[{\@exj}{}%
+}
+\def\ex{%
+  \gbemod@restore
+  \@ifnextchar[{\@ex}{\item}%
+}
+
+
+%% =====================================================================
+%%  Part 3.  More kinds of item
+%% =====================================================================
+
+%% ---------------------------------------------------------------------
+%%  \breakex{<text>}: an unnumbered comment line inside a list
+%% ---------------------------------------------------------------------
+%%  The text is set as the label of an otherwise empty item.  Afterwards
+%%  the list counter and the custom label are put back as they were, so
+%%  that sub-lists after the comment still belong to the item before it.
+\newcommand{\breakex}[1]{%
+  \edef\gbemod@before{\the\value{\@listctr}}%
+  \expandafter\let\expandafter\gbemod@namebefore
+    \csname gbemod@name@c@\@listctr\endcsname
+  \exi{#1}\hfill
+  \setcounter{\@listctr}{\gbemod@before}%
+  \expandafter\let\csname gbemod@name@c@\@listctr\endcsname\gbemod@namebefore
+}
+
+%% ---------------------------------------------------------------------
+%%  \exnln[<label>]{<text>}: number a phrase in-line
+%% ---------------------------------------------------------------------
+\NewDocumentCommand{\exnln}{o m}{%
+  \begin{xlist*}\ex\IfValueT{#1}{\label{#1}}#2\end{xlist*}%
+}
+
+%% ---------------------------------------------------------------------
+%%  \talk[<Name>]{<line>} and \extalk[<Name>]{<line>}: dialogue
+%% ---------------------------------------------------------------------
+%%  The name goes where \ex[*]{...} puts a judgment, so the line itself
+%%  must be in braces.
+\NewDocumentCommand{\talk}{o}{%
+  \IfNoValueTF{#1}{\exi{}[ ]}{\exi{}[\textsc{#1}: ]}}
+\NewDocumentCommand{\extalk}{o}{%
+  \IfNoValueTF{#1}{\ex[ ]}{\ex[\textsc{#1}: ]}}
+
+%% ---------------------------------------------------------------------
+%%  \begin{namedex}{<name>}[<source>]: a named example
+%% ---------------------------------------------------------------------
+\NewDocumentEnvironment{namedex}{m o}{%
+  \protected@edef\@currentlabelname{\textit{#1}}%   for \nameref
+  \IfNoValueTF{#2}%
+    {\textbf{#1.}~~}%
+    {\textbf{#1}~~(#2)\textbf{.}~~}%
+}{}
+
+%% ---------------------------------------------------------------------
+%%  \cref to examples: the number in parentheses, "(3)", "(3a)",
+%%  "(3) and (5)".  Set up when (and only if) cleveref is loaded, before
+%%  or after this package.
+%% ---------------------------------------------------------------------
+\def\gbemod@crefformat#1{%
+  \crefformat{#1}{(##2##1##3)}%
+  \Crefformat{#1}{(##2##1##3)}%
+  \crefrangeformat{#1}{(##3##1##4)--(##5##2##6)}%
+  \crefmultiformat{#1}%
+    {(##2##1##3)}{ and~(##2##1##3)}{, (##2##1##3)}{, and~(##2##1##3)}%
+}
+\AddToHook{package/cleveref/after}{%
+  \gbemod@crefformat{exei}%      (3)
+  \gbemod@crefformat{xlisti}%    (3a)
+  \gbemod@crefformat{xlistii}%   (3a.i)
+  \gbemod@crefformat{xlistiii}%  (3a.i.1)
+}
+
+
+%% =====================================================================
+%%  Part 4.  Re-displaying examples: \exr, \exr*, \exrc
+%% =====================================================================
+%%  Every exe environment collects its body and scans it once before
+%%  typesetting it (the output is unchanged).  Each \ex item that
+%%  carries a \label at its own level is remembered under that label;
+%%  items in nested xlists are remembered too.  An item runs from its
+%%  \ex to the next item command at the same level (\ex, \exi, \exr,
+%%  \exp, \sn, \talk, \extalk, \breakex) or to the end of its list.
+%%
+%%  \exr*{<label>} prints \exr{<label>} followed by the remembered
+%%  content; \exrc{<label>} prints the content alone.  In both, \label
+%%  and \footnote are switched off, so that nothing is defined or printed
+%%  twice.  To switch off more, add code to the hook
+%%  gb4e-emulate-mod/repeat:
+%%      \AddToHook{gb4e-emulate-mod/repeat}{\renewcommand\index[1]{}}
+%%
+%%  Each remembered item is also written to the .aux file, so an example
+%%  can be re-displayed before it appears, from the second run on.
+%%
+%%  Limits: only \ex items are remembered; a \label hidden inside braces
+%%  (\textit{\label{..}...}) isn't seen; verbatim material inside an exe
+%%  environment breaks the collection of its body.
+\NewHook{gb4e-emulate-mod/repeat}
+
+% Without this line in the .aux file, a document that stops loading the
+% package would stop at every remembered example on its next run.
+\AtBeginDocument{%
+  \if@filesw
+    \immediate\write\@auxout
+      {\string\providecommand\string\gbemod@exsave[2]{}}%
+  \fi
+}
+
+\ExplSyntaxOn
+
+\msg_new:nnn { gb4e-emulate-mod } { no-example }
+  {
+    No~labelled~example~`#1'~to~re-display~\msg_line_context:.~
+    Check~the~label,~or~run~LaTeX~once~more.
+  }
+
+% The scanner keeps, for every list level (0 = the exe list, 1 to 3 =
+% nested xlists; 4 is spare), the item being read, its label, whether an
+% item is open, and whether that item is an \ex.
+\quark_new:N \q__gbemod_stop
+\int_new:N \l__gbemod_level_int
+\tl_new:N \l__gbemod_tmp_tl
+\bool_new:N \l__gbemod_after_label_bool   % last token was \label
+\tl_new:N \l__gbemod_after_env_tl         % `begin' or `end', if that was
+                                          %   the last token
+\bool_new:N \l__gbemod_item_cmd_bool
+\int_step_inline:nnn { 0 } { 4 }
+  {
+    \tl_new:c { l__gbemod_item_#1_tl }
+    \tl_new:c { l__gbemod_label_#1_tl }
+    \bool_new:c { l__gbemod_open_#1_bool }
+    \bool_new:c { l__gbemod_isex_#1_bool }
+  }
+\clist_const:Nn \c__gbemod_lists_clist
+  { exe, xlist, xlisti, xlista, xlistn, xlistI, xlistA }
+\tl_const:Nn \c__gbemod_item_cmds_tl
+  { \ex \exi \exr \exp \sn \talk \extalk \breakex }
+
+% names of the variables of the current level
+\cs_new:Npn \__gbemod_item:  { l__gbemod_item_  \int_use:N \l__gbemod_level_int _tl }
+\cs_new:Npn \__gbemod_label: { l__gbemod_label_ \int_use:N \l__gbemod_level_int _tl }
+\cs_new:Npn \__gbemod_open:  { l__gbemod_open_  \int_use:N \l__gbemod_level_int _bool }
+\cs_new:Npn \__gbemod_isex:  { l__gbemod_isex_  \int_use:N \l__gbemod_level_int _bool }
+
+\cs_new_protected:Npn \__gbemod_scan:n #1
+  {
+    \group_begin:
+      \int_zero:N \l__gbemod_level_int
+      \bool_set_false:N \l__gbemod_after_label_bool
+      \tl_clear:N \l__gbemod_after_env_tl
+      \int_step_inline:nnn { 0 } { 4 }
+        { \bool_set_false:c { l__gbemod_open_##1_bool } }
+      \__gbemod_loop: #1 \q__gbemod_stop
+    \group_end:
+  }
+
+% append \l__gbemod_tmp_tl to every open item at levels <= #1
+\cs_new_protected:Npn \__gbemod_append_upto:n #1
+  {
+    \int_step_inline:nnn { 0 } {#1}
+      {
+        \bool_if:cT { l__gbemod_open_##1_bool }
+          { \tl_put_right:cV { l__gbemod_item_##1_tl } \l__gbemod_tmp_tl }
+      }
+  }
+\cs_new_protected:Npn \__gbemod_append:n #1
+  {
+    \tl_set:Nn \l__gbemod_tmp_tl {#1}
+    \__gbemod_append_upto:n { \l__gbemod_level_int }
+  }
+
+% close the item at the current level, and remember it if it is a
+% labelled \ex
+\cs_new_protected:Npn \__gbemod_close:
+  {
+    \bool_lazy_all:nT
+      {
+        { \bool_if_p:c { \__gbemod_open: } }
+        { \bool_if_p:c { \__gbemod_isex: } }
+        { ! \tl_if_empty_p:c { \__gbemod_label: } }
+      }
+      {
+        \tl_gset_eq:cc
+          { g__gbemod_ex_ \tl_use:c { \__gbemod_label: } _tl }
+          { \__gbemod_item: }
+        \legacy_if:nT { @filesw }
+          {
+            \iow_now:Nx \@auxout
+              {
+                \token_to_str:N \gbemod@exsave
+                  { \tl_use:c { \__gbemod_label: } }
+                  { \exp_not:v { \__gbemod_item: } }
+              }
+          }
+      }
+    \bool_set_false:c { \__gbemod_open: }
+  }
+
+\cs_new_protected:Npn \__gbemod_loop:
+  {
+    \peek_meaning:NTF \q__gbemod_stop
+      { \__gbemod_finish:w }
+      {
+        \peek_meaning:NTF \c_space_token
+          { \__gbemod_append:n { ~ } \peek_remove_spaces:n { \__gbemod_loop: } }
+          {
+            \peek_catcode:NTF \c_group_begin_token
+              { \__gbemod_group:n }
+              { \__gbemod_token:N }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__gbemod_finish:w \q__gbemod_stop
+  {
+    \bool_until_do:nn { \int_compare_p:nNn { \l__gbemod_level_int } < { 0 } }
+      {
+        \__gbemod_close:
+        \int_decr:N \l__gbemod_level_int
+      }
+  }
+
+% a braced group: the argument of \begin or \end, the argument of
+% \label, or anything else
+\cs_new_protected:Npn \__gbemod_group:n #1
+  {
+    \tl_if_empty:NTF \l__gbemod_after_env_tl
+      {
+        \bool_if:NT \l__gbemod_after_label_bool
+          {
+            \tl_if_empty:cT { \__gbemod_label: }
+              { \tl_set:cn { \__gbemod_label: } {#1} }
+          }
+        \__gbemod_append:n { {#1} }
+      }
+      {
+        \clist_if_in:NnTF \c__gbemod_lists_clist {#1}
+          {
+            \str_if_eq:VnTF \l__gbemod_after_env_tl { begin }
+              {
+                \__gbemod_append:n { \begin {#1} }
+                \int_incr:N \l__gbemod_level_int
+                \bool_set_false:c { \__gbemod_open: }
+              }
+              {
+                \__gbemod_close:
+                \int_decr:N \l__gbemod_level_int
+                \__gbemod_append:n { \end {#1} }
+              }
+          }
+          {
+            \str_if_eq:VnTF \l__gbemod_after_env_tl { begin }
+              { \__gbemod_append:n { \begin {#1} } }
+              { \__gbemod_append:n { \end {#1} } }
+          }
+        \tl_clear:N \l__gbemod_after_env_tl
+      }
+    \bool_set_false:N \l__gbemod_after_label_bool
+    \__gbemod_loop:
+  }
+
+% a single token: \begin, \end, an item command, \label, or anything else
+\cs_new_protected:Npn \__gbemod_token:N #1
+  {
+    \bool_set_false:N \l__gbemod_after_label_bool
+    \token_if_eq_meaning:NNTF #1 \begin
+      { \tl_set:Nn \l__gbemod_after_env_tl { begin } }
+      {
+        \token_if_eq_meaning:NNTF #1 \end
+          { \tl_set:Nn \l__gbemod_after_env_tl { end } }
+          {
+            \__gbemod_if_item_cmd:NTF #1
+              {
+                \__gbemod_close:
+                % the item command belongs to the enclosing items only
+                \tl_set:Nn \l__gbemod_tmp_tl {#1}
+                \int_compare:nNnT { \l__gbemod_level_int } > { 0 }
+                  { \__gbemod_append_upto:n { \l__gbemod_level_int - 1 } }
+                \bool_set_true:c { \__gbemod_open: }
+                \tl_clear:c { \__gbemod_item: }
+                \tl_clear:c { \__gbemod_label: }
+                \bool_set:cn { \__gbemod_isex: }
+                  { \token_if_eq_meaning_p:NN #1 \ex }
+              }
+              {
+                \token_if_eq_meaning:NNT #1 \label
+                  { \bool_set_true:N \l__gbemod_after_label_bool }
+                \__gbemod_append:n {#1}
+              }
+          }
+      }
+    \__gbemod_loop:
+  }
+
+\prg_new_protected_conditional:Npnn \__gbemod_if_item_cmd:N #1 { TF }
+  {
+    \bool_set_false:N \l__gbemod_item_cmd_bool
+    \tl_map_inline:Nn \c__gbemod_item_cmds_tl
+      {
+        \token_if_eq_meaning:NNT #1 ##1
+          { \bool_set_true:N \l__gbemod_item_cmd_bool \tl_map_break: }
+      }
+    \bool_if:NTF \l__gbemod_item_cmd_bool
+      { \prg_return_true: } { \prg_return_false: }
+  }
+
+% read back from the .aux file: fills only the labels not yet typeset
+% in this run
+\cs_new_protected:Npn \gbemod@exsave #1#2
+  { \tl_if_exist:cF { g__gbemod_ex_#1_tl } { \tl_gset:cn { g__gbemod_ex_#1_tl } {#2} } }
+
+% exe: collect the body, scan it, then typeset it as before
+\NewEnvironmentCopy { gbemod@exe } { exe }
+\RenewDocumentEnvironment { exe } { o +b }
+  {
+    \__gbemod_scan:n {#2}
+    \IfNoValueTF {#1}
+      { \begin { gbemod@exe } }
+      { \begin { gbemod@exe } [#1] }
+    #2
+    \end { gbemod@exe }
+  }
+  { }
+
+% what is switched off while an example is re-displayed
+\cs_new_protected:Npn \__gbemod_repeat_setup:
+  {
+    \cs_set_eq:NN \label \use_none:n
+    \cs_set_eq:NN \footnote \use_none:n
+    \UseHook { gb4e-emulate-mod/repeat }
+  }
+
+% \exr{<label>}:   (3)
+% \exr*{<label>}:  (3) and the remembered content
+\cs_new_protected:Npn \gbemod@exr #1 { \exi { { ( \ref {#1} ) } } }
+\cs_new_protected:Npn \__gbemod_reprint:nn #1#2
+  {
+    \group_begin:
+      \__gbemod_repeat_setup:
+      \gbemod@exr {#1} #2
+    \group_end:
+  }
+\cs_generate_variant:Nn \__gbemod_reprint:nn { nv }
+\NewDocumentCommand { \exr } { s m }
+  {
+    \IfBooleanTF {#1}
+      {
+        \tl_if_exist:cTF { g__gbemod_ex_#2_tl }
+          { \__gbemod_reprint:nv {#2} { g__gbemod_ex_#2_tl } }
+          {
+            \gbemod@exr {#2} \textbf { ?? }
+            \msg_warning:nnn { gb4e-emulate-mod } { no-example } {#2}
+          }
+      }
+      { \gbemod@exr {#2} }
+  }
+
+% \exrc{<label>}:   the remembered content alone, in quotation marks
+% \exrc*{<label>}:  the same without quotation marks
+\cs_new_protected:Npn \__gbemod_content:n #1
+  {
+    \group_begin:
+      \__gbemod_repeat_setup:
+      \tl_set:Nn \l__gbemod_tmp_tl {#1}
+      % drop \label{..} first, so that no space is left before the text
+      \regex_replace_all:nnN { \c{label} \s* \cB. .*? \cE. } { } \l__gbemod_tmp_tl
+      \tl_trim_spaces:N \l__gbemod_tmp_tl
+      \tl_use:N \l__gbemod_tmp_tl
+    \group_end:
+  }
+\cs_generate_variant:Nn \__gbemod_content:n { v }
+\NewDocumentCommand { \exrc } { s m }
+  {
+    \tl_if_exist:cTF { g__gbemod_ex_#2_tl }
+      {
+        \IfBooleanTF {#1}
+          { \__gbemod_content:v { g__gbemod_ex_#2_tl } }
+          { \enquote { \__gbemod_content:v { g__gbemod_ex_#2_tl } } }
+      }
+      {
+        \textbf { ?? }
+        \msg_warning:nnn { gb4e-emulate-mod } { no-example } {#2}
+      }
+  }
+
+\ExplSyntaxOff
+
+\endinput
