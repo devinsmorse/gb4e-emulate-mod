@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1 (2026-12-23)
+
+### Fixed
+
+- `\cref` to a list of examples that contains both a range and something
+  else printed "??". It now prints, for instance, "(1)–(3), (5), and (7)".
+- `\cref` ignored which example a sub-example belongs to: (1), (3), (6a)
+  came out as "(1), (6a), and (3)", and (1), (2), (3), (6a), (6b), (6c)
+  as "(1)–(6c)". Sub-examples now sort after their parent example, also
+  under a re-displayed example (`\exr`).
+- `\cref` to an in-line sub-example (`\exnln`) had no format of its own.
+
 ## 1.0 (2026-12-23)
 
 First standalone release. The package was previously two files inside a

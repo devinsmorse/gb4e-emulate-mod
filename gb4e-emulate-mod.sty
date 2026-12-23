@@ -81,7 +81,7 @@
 %% =====================================================================
 \NeedsTeXFormat{LaTeX2e}[2023-06-01]   % \NewEnvironmentCopy
 \ProvidesPackage{gb4e-emulate-mod}
-  [2026/12/23 v1.0 gb4e-style example lists with enumitem (modified gb4e-emulate)]
+  [2026/12/23 v1.1 gb4e-style example lists with enumitem (modified gb4e-emulate)]
 
 %% Required packages.  Optional ones, used only if the document loads
 %% them: hyperref (no nested links in references), cleveref (\cref to
@@ -367,13 +367,51 @@
   \crefrangeformat{#1}{(##3##1##4)--(##5##2##6)}%
   \crefmultiformat{#1}%
     {(##2##1##3)}{ and~(##2##1##3)}{, (##2##1##3)}{, and~(##2##1##3)}%
+  \crefrangemultiformat{#1}%   lists with ranges: "(1)--(3), (5), and (7)"
+    {(##3##1##4)--(##5##2##6)}{ and~(##3##1##4)--(##5##2##6)}%
+    {, (##3##1##4)--(##5##2##6)}{, and~(##3##1##4)--(##5##2##6)}%
 }
 \AddToHook{package/cleveref/after}{%
   \gbemod@crefformat{exei}%      (3)
   \gbemod@crefformat{xlisti}%    (3a)
   \gbemod@crefformat{xlistii}%   (3a.i)
   \gbemod@crefformat{xlistiii}%  (3a.i.1)
+  \gbemod@crefformat{xlist*i}%   (3a), from \exnln
+  \let\gbemod@resetby\cref@resetby
+  \def\cref@resetby#1#2{%        #2 := the parent of counter #1
+    \gbemod@resetby{#1}{#2}%
+    \ifcsname gbemod@parentof@#1\endcsname
+      \expandafter\let\expandafter#2\csname gbemod@parentof@#1\endcsname
+    \fi
+  }%
 }
+
+%% cleveref sorts a list of references, and finds ranges in it, by counter
+%% value and by the values of the parent counters.  It only looks for
+%% parents among the standard counters, so \cref@resetby is extended above
+%% with the ones given here; otherwise (1), (2) and (6a) to (6c) would be
+%% merged into "(1)--(6c)".  The parent is kept in a counter
+%% of its own, because under a re-displayed example (\exr) the exe counter
+%% holds a dummy value; the number of the original is used instead.
+\newcounter{gbemod@parent}
+\@namedef{gbemod@parentof@xlisti}{gbemod@parent}
+\@namedef{gbemod@parentof@xlist*i}{gbemod@parent}
+\@namedef{gbemod@parentof@xlistii}{xlisti}
+\@namedef{gbemod@parentof@xlistiii}{xlistii}
+\def\gbemod@setparent{%
+  \ifnum\value{exei}>\z@
+    \setcounter{gbemod@parent}{\value{exei}}%
+  \else
+    \setcounter{gbemod@parent}{0}%
+    \ifcsname r@\gbemod@exrkey @cref\endcsname
+      \cref@getcounter{\gbemod@exrkey}{\gbemod@number}%
+      \setcounter{gbemod@parent}{\gbemod@number}%
+    \fi
+  \fi
+}
+\let\gbemod@exrkey\@empty       % label of the latest \exr
+\setlist*[xlist,1]{before=\gbemod@setparent}
+\setlist*[xlist*,1]{before=\gbemod@setparent}
 
 
 %% =====================================================================
@@ -636,7 +674,11 @@
 
 % \exr{<label>}:   (3)
 % \exr*{<label>}:  (3) and the remembered content
-\cs_new_protected:Npn \gbemod@exr #1 { \exi { { ( \ref {#1} ) } } }
+\cs_new_protected:Npn \gbemod@exr #1
+  {
+    \tl_set:Nn \gbemod@exrkey {#1}
+    \exi { { ( \ref {#1} ) } }
+  }
 \cs_new_protected:Npn \__gbemod_reprint:nn #1#2
   {
     \group_begin:

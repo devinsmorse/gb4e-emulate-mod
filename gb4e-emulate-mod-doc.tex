@@ -51,7 +51,7 @@
   built on \pkg{enumitem}}
 \author{Devin Morse\\[.4ex]
   \normalsize\url{https://github.com/devinsmorse/gb4e-emulate-mod}}
-\date{Version 1.0 \quad 2026/12/23}
+\date{Version 1.1 \quad 2026/12/23}
 
 \begin{document}
 \maketitle
@@ -140,11 +140,11 @@ column; the default is \cs{judgewidth}\texttt{\{?\}}.
 
 \paragraph{References.}
 \cs{ref} prints the bare number, so you supply the parentheses.  With
-\pkg{cleveref}, \cs{cref} supplies them:
+\pkg{cleveref}, \cs{cref} supplies them, and it sorts and shortens lists:
 
 \begin{demo}
 See (\ref{ex:cat}) and (\ref{ex:pair-b}).\par
-See \cref{ex:cat}, \cref{ex:pair-b} and \cref{ex:cat,ex:pair}.
+See \cref{ex:cat}, \cref{ex:pair-b} and \cref{ex:pair-b,ex:cat}.
 \end{demo}
 
 \paragraph{Glosses.}
